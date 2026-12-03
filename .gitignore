@@ -7,3 +7,5 @@
 /web/wasm_exec.js
 /web/vendor/externalize/*
 !/web/vendor/externalize/NOTICE
+__pycache__/
+*.pyc
