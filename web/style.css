@@ -127,6 +127,9 @@ input:focus-visible + .choose { outline: 1px solid var(--text); outline-offset: 
 .loaded { color: var(--text); }
 
 .privacy { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.try { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: pointer; }
+.link:hover { text-decoration-color: var(--text); }
 
 .status { margin: 32px 0 0; font: 400 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
 .status:empty { display: none; }
