@@ -5,6 +5,10 @@
 // pass it as ?anchor=https://….
 const DEFAULT_ANCHOR = "http://localhost:8080";
 const ANCHOR = (new URLSearchParams(location.search).get("anchor") || DEFAULT_ANCHOR).replace(/\/+$/, "");
+// A page served from anywhere but this machine can't reach a local service,
+// so there is no lookup to offer: say so instead of showing a network error.
+const LOCAL = (h) => h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+const NO_ANCHOR = LOCAL(new URL(ANCHOR, location.href).hostname) && !LOCAL(location.hostname);
 
 const STEPS = ["claim", "file", "signature", "tree", "anchor"];
 const LEVELS = {
@@ -19,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const state = { photo: null, receipt: null, receiptName: "", run: 0 };
 let engine = null;
 
-$("anchor-url").textContent = ANCHOR;
+$("anchor-url").textContent = NO_ANCHOR ? "none configured (add ?anchor=URL)" : ANCHOR;
 
 // Externalize checks validator proofs (SPEC.md §8.2) against its built-in
 // trust set for the bundle's network. It loads only when a receipt carries a
@@ -74,6 +78,20 @@ $("files").addEventListener("change", (e) => { take(e.target.files); e.target.va
 for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
 for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) take(e.dataTransfer.files); });
+
+// The sample is a real capture anchored on testnet, with its receipt and
+// validator proof embedded as C2PA, so it checks with no service at all.
+$("sample").addEventListener("click", async () => {
+  status("Loading the sample photo", true);
+  try {
+    const res = await fetch("sample.jpg");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    take([new File([blob], "stillproof-sample.jpg", { type: "image/jpeg" })]);
+  } catch (e) {
+    status(`Couldn’t load the sample: ${e.message || e}`);
+  }
+});
 // Dropping anywhere else shouldn't navigate away.
 for (const ev of ["dragover", "drop"]) window.addEventListener(ev, (e) => e.preventDefault());
 
@@ -169,7 +187,10 @@ function render(res) {
   }
   if (res.status === "none" || res.status === "pending" || res.status === "error") {
     const box = el("div", "none");
-    const [title, text] = {
+    const [title, text] = NO_ANCHOR && res.status !== "pending" ? [
+      "No receipt with this photo",
+      "This photo carries no embedded receipt, and this page has no anchoring service to look one up. Drop the receipt (.json) with the photo, or open this page with ?anchor= and your service’s URL. The sample photo above shows a complete check.",
+    ] : {
       none: ["No proof found for this photo", `The anchoring service at ${ANCHOR} has no receipt for this file’s SHA-256. If you have the receipt, drop it here too. An edited, resized or re-encoded copy has a different hash and can’t match.`],
       pending: ["Not anchored yet", "The anchoring service has this photo’s claim, but its batch isn’t on the ledger yet. Try again in a minute."],
       error: ["Couldn’t look this photo up", `${res.error}. Check the anchoring service at ${ANCHOR}, or drop the receipt with the photo.`],

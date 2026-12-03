@@ -11,6 +11,14 @@ phone signs the file's fingerprint at capture, and the fingerprint is
 anchored on Stellar. Anyone can check the file and its receipt, with no
 account and no trust in us.
 
+**Try it:** open the [browser verifier](https://stillproof-labs.github.io/stillproof/)
+and press *Try a sample photo*. The sample was anchored on Stellar testnet,
+and its receipt and validator proof are embedded in the JPEG. Your browser
+checks the signature, the Merkle proof and the validators' signatures on the
+anchoring ledger, with no service of ours involved. Download
+[`web/sample.jpg`](web/sample.jpg) and `stillproof verify sample.jpg` gives
+the same verdict.
+
 This repository holds the protocol and the tools for checking it:
 
 | | |
